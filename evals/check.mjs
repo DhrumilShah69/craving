@@ -8,6 +8,10 @@ const c = cleanIntent({ maxPrice: -5, maxEta: "fast", diet: "carnivore", tags: [
 assert.equal(c.maxPrice, 1); assert.equal(c.maxEta, null); assert.equal(c.diet, null);
 assert.deepEqual(c.tags, ["pizza"]); assert.deepEqual(c.include, ["paneer"]); assert.equal(c.sort, "best"); assert.equal("hack" in c, false);
 
+// A "light" tag becomes the light limit, never a second chip.
+const l = cleanIntent({ tags: ["light", "soup"], light: true });
+assert.equal(l.light, true); assert.deepEqual(l.tags, ["soup"]);
+
 // 2. Property check: 2000 random intents, no result ever breaks a hard limit.
 let n = 0;
 for (let k = 0; k < 2000; k++) {
