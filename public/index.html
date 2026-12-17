@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Craving: food search that understands a sentence</title>
+<meta name="description" content="A concept rebuild of food delivery search. Type what you feel like eating; an AI reads it and plain code keeps your budget and time limits.">
+<link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<nav class="nav wrap" aria-label="Main">
+  <a class="brand" href="/">craving<span>.</span></a>
+  <div class="links"><a href="#how">How it works</a><a href="#evals">Evals</a><a href="#product">Product notes</a></div>
+</nav>
+
+<main>
+  <section class="hero wrap" id="try">
+    <p class="eyebrow">Concept rebuild · food delivery search</p>
+    <h1>Search the way you'd<br><em>tell a friend.</em></h1>
+    <p class="lead">Food apps make you type <q>biryani</q>. People think <q>something light, under ₹250, here in 20 minutes</q>. Craving reads the sentence. Plain code keeps the promise.</p>
+
+    <form class="search" id="form" role="search">
+      <label class="sr" for="q">What do you feel like eating?</label>
+      <input id="q" name="q" maxlength="200" autocomplete="off" placeholder="something light under ₹250 that comes in 20 min">
+      <button type="submit" id="go">Search</button>
+    </form>
+    <div class="examples" id="examples" aria-label="Example searches"></div>
+  </section>
+
+  <section class="compare wrap" id="compare" hidden aria-live="polite">
+    <div class="col before">
+      <div class="col-head"><span class="pill dim">Before</span><h2>Keyword search today</h2></div>
+      <div id="before"></div>
+    </div>
+    <div class="col after">
+      <div class="col-head"><span class="pill hot">After</span><h2>Craving</h2><span class="meta" id="meta"></span></div>
+      <div class="understood" id="understood"></div>
+      <div id="after"></div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="how">
+    <h2 class="h">How it works</h2>
+    <p class="sub">The AI's only job is reading. It never decides what you are allowed to see.</p>
+    <ol class="steps">
+      <li><b>1. AI reads the sentence</b><p>Gemini turns it into fixed fields: budget, time, diet, Jain, light, spice, tags, cuisines, words to include or avoid. Anything it can't map goes into <i>couldn't apply</i>, so it is shown, not dropped.</p></li>
+      <li><b>2. Code checks the fields</b><p>Unknown values are thrown away. Budget, time, rating and diet become hard filters over 98 dishes from 20 restaurants. The model can't break them, because the model doesn't do the filtering.</p></li>
+      <li><b>3. You can correct it</b><p>Every understood field is a chip. Remove one and the search re-runs without the AI. Reasons on each card come from the data, not the model.</p></li>
+      <li><b>4. Nothing bends silently</b><p>No match? You see the closest dishes, each labelled with the limit it breaks. Diet and Jain are never relaxed. If the AI is down, simple rules take over and say so.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap block" id="evals">
+    <h2 class="h">Evals</h2>
+    <p class="sub">31 test sentences: plain requests, ones that need real understanding (<q>post gym meal</q>, <q>kuch teekha aur sasta</q>) and guardrail tests. The AI is graded against a rules-only parser and against today's keyword search.</p>
+    <div class="tiles" id="tiles"></div>
+    <details class="table-wrap"><summary>See every test case</summary><div id="cases"></div></details>
+    <div class="note caught">
+      <h3>What the first run caught, and what I changed</h3>
+      <ul>
+        <li><b>Invented limit:</b> "best rated gujarati thali" became "4.2 stars minimum". The user asked for a sort, not a floor. Fixed in the prompt; invented limits now count as a failure.</li>
+        <li><b>Wrong ranking:</b> "post gym meal" showed thalis above protein bowls, because the common tag "meal" counted as much as the rare "protein". Rare tags now carry more weight.</li>
+        <li><b>Noisy "couldn't apply":</b> it listed "post gym" as ignored even though it had used it. A user would stop trusting the label. Fixed.</li>
+        <li><b>Reliability:</b> a third of calls hit Google's free-tier busy errors. Search now tries 3 models with separate limits, then falls back to rules and says so.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap block" id="product">
+    <h2 class="h">Product notes</h2>
+    <div class="notes">
+      <div class="note"><h3>The problem</h3><p>Search only matches names. A real craving is a set of limits (money, time, diet, mood), so people scroll categories and filters instead. Every sentence-style search is a zero-result page.</p></div>
+      <div class="note"><h3>What good looks like</h3><ul><li>Every stated limit is applied, none is invented</li><li>No result ever breaks budget, time or diet</li><li>Unclear parts are shown, not guessed</li><li>Answers in under a second</li></ul></div>
+      <div class="note"><h3>Failure modes I designed for</h3><ul><li><b>Confident misreading:</b> chips show what was understood, one tap to remove</li><li><b>Invented limits:</b> counted in evals as an error</li><li><b>Prompt injection:</b> the query is data; output is a fixed schema checked by code</li><li><b>Off-topic</b> (<q>where is my order</q>): no fake results, a clear message</li><li><b>AI outage:</b> rules fallback, labelled</li></ul></div>
+      <div class="note"><h3>Metrics I'd watch live</h3><ul><li>Search to add-to-cart rate (north star)</li><li>Zero-result rate</li><li>Chip removals per search (how often the AI misread)</li><li>Re-typed searches within 30 s</li><li>Fallback rate and p95 latency</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">Concept prototype by Dhrumil Shah. Restaurants, dishes and prices are fictional sample data. Not affiliated with any food delivery app.</footer>
+</body>
+</html>

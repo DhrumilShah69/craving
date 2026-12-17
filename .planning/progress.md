@@ -1,0 +1,9 @@
+# Progress
+
+- 17 Dec 2026: project created at C:\dev\craving (git init, fonts copied from coach-relay).
+- Built: lib/menu.js (98 fictional dishes, 20 restaurants), lib/search.js, lib/llm.js, functions/api/search.js, public/ page, evals.
+- evals/check.mjs passes (2000 random searches, no limit ever broken).
+- Eval run v1 (evals/run-v1.txt): AI 20/21 answered right; 10 calls lost to Google 503/429. Rules parser 14/31 and served 22 dishes breaking a stated limit; keyword search 0 results on 26/28.
+- Fixes after v1: "best rated" no longer becomes a 4.2 floor; retries in eval runner; 3 models with separate quotas; "ignored" no longer lists phrases that were mapped; rare tags weighted higher in ranking (IDF).
+- Preview: launch.json entry "craving", http://127.0.0.1:8789
+- Final eval run: AI 29/31 (core 13/14, meaning 11/11, guardrail 5/6), 0 limit-breaking results, median 860 ms. Left visible: Jain read as veg (arguably right), injection not refused (harmless, no min-price field). Not committed, not deployed.
