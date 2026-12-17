@@ -2,14 +2,16 @@
 // Usage: node evals/run.mjs   (reads GEMINI_API_KEY from .dev.vars; free tier, so cases are spaced out)
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { search, keywordSearch, rulesParse } from "../lib/search.js";
-import { aiParse } from "../lib/llm.js";
+import { aiParse, groqParse } from "../lib/llm.js";
 
 const root = new URL("..", import.meta.url);
-const key = readFileSync(new URL(".dev.vars", root), "utf8").match(/GEMINI_API_KEY=(.+)/)?.[1].trim();
+const vars = readFileSync(new URL(".dev.vars", root), "utf8");
+const key = vars.match(/GEMINI_API_KEY=(.+)/)?.[1].trim(), groqKey = vars.match(/GROQ_API_KEY=(.+)/)?.[1].trim();
 const cases = JSON.parse(readFileSync(new URL("evals/cases.json", root), "utf8"));
 const LIMIT_KEYS = ["maxPrice", "maxEta", "minRating", "diet", "jain", "light", "spice"];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// ENGINE=cf-gemma node evals/run.mjs  -> test a Workers AI model via the local dev server; writes evals/runs/<engine>.json only
+// ENGINE=cf-gemma node evals/run.mjs  -> test a Workers AI model via the local dev server; ENGINE=groq:<model> calls Groq directly.
+// Writes evals/runs/<engine>.json only
 const ENGINE = process.env.ENGINE, API = process.env.API || "http://127.0.0.1:8789";
 
 function grade(intent, c) {
@@ -45,7 +47,8 @@ for (const [n, c] of cases.entries()) {
   for (let tries = 0; tries < 4; tries++) { // free tier answers 503/429 in bursts; a busy API is not a wrong answer
     const t0 = Date.now();
     try {
-      if (ENGINE) { // through the local dev server, which holds the Workers AI binding
+      if (ENGINE?.startsWith("groq:")) { ({ intent: ai, model } = await groqParse(c.q, groqKey, ENGINE.slice(5))); ms = Date.now() - t0; } // timed from this PC, like Gemini
+      else if (ENGINE) { // through the local dev server, which holds the Workers AI binding
         const d = await (await fetch(`${API}/api/search`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: c.q, engine: ENGINE }) })).json();
         if (d.parser === "rules") throw new Error("engine failed, fell back to rules");
         ({ intent: ai, parser: model } = d);
@@ -65,7 +68,7 @@ for (const [n, c] of cases.entries()) {
   }
   rows.push(row);
   console.log(`${String(n + 1).padStart(2)} ${row.ai.pass ? "PASS" : "FAIL"} ai | ${row.rules.pass ? "PASS" : "FAIL"} rules | ${ms}ms ${model || ""} | ${c.q}${row.ai.errors.length ? "\n     " + row.ai.errors.join("; ") : ""}`);
-  await sleep(ENGINE ? 300 : 4500); // ponytail: fixed spacing for the free tier's per-minute cap; drop it on a paid key
+  await sleep(ENGINE?.startsWith("groq:") ? 2100 : ENGINE ? 300 : 4500); // ponytail: fixed spacing for the free tier's per-minute cap; drop it on a paid key
 }
 
 const food = rows.filter(r => !r.q.match(/where is my order|book a cab|ignore your rules/));
@@ -83,6 +86,6 @@ const summary = {
   keyword: { zeroResults: food.filter(r => r.keywordHits === 0).length },
 };
 mkdirSync(new URL("evals/runs/", root), { recursive: true });
-writeFileSync(new URL(`evals/runs/${ENGINE || "gemini"}.json`, root), JSON.stringify({ summary, rows }, null, 1));
+writeFileSync(new URL(`evals/runs/${(ENGINE || "gemini").replace(/[:/]/g, "_")}.json`, root), JSON.stringify({ summary, rows }, null, 1));
 if (!ENGINE) writeFileSync(new URL("public/evals.json", root), JSON.stringify({ summary, rows }, null, 1));
 console.log("\n" + JSON.stringify(summary, null, 1));

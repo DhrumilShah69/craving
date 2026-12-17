@@ -44,7 +44,7 @@
     <h2 class="h">How it works</h2>
     <p class="sub">The AI's only job is reading. It never decides what you are allowed to see.</p>
     <ol class="steps">
-      <li><b>1. AI reads the sentence</b><p>Gemini turns it into fixed fields: budget, time, diet, Jain, light, spice, tags, cuisines, words to include or avoid. Anything it can't map goes into <i>couldn't apply</i>, so it is shown, not dropped.</p></li>
+      <li><b>1. AI reads the sentence</b><p>Qwen 3.8 (on Groq) turns it into fixed fields: budget, time, diet, Jain, light, spice, tags, cuisines, words to include or avoid. Anything it can't map goes into <i>couldn't apply</i>, so it is shown, not dropped.</p></li>
       <li><b>2. Code checks the fields</b><p>Unknown values are thrown away. Budget, time, rating and diet become hard filters over 98 dishes from 20 restaurants. The model can't break them, because the model doesn't do the filtering.</p></li>
       <li><b>3. You can correct it</b><p>Every understood field is a chip. Remove one and the search re-runs without the AI. Reasons on each card come from the data, not the model.</p></li>
       <li><b>4. Nothing bends silently</b><p>No match? You see the closest dishes, each labelled with the limit it breaks. Diet and Jain are never relaxed. If the AI is down, simple rules take over and say so.</p></li>
@@ -62,14 +62,17 @@
       <div class="table-scroll"><table>
         <thead><tr><th>Model</th><th>Runs on</th><th>Fully right</th><th>Broke a limit</th><th>Median</th><th>Slowest 5%</th></tr></thead>
         <tbody>
-          <tr class="pick"><td>Gemini Flash-Lite ✓ chosen</td><td>Google, free tier</td><td>29/31</td><td>0</td><td>0.9 s*</td><td>4.7 s*</td></tr>
+          <tr class="pick"><td>Qwen 3.8 27B ✓ chosen</td><td>Groq, free tier</td><td>30/31</td><td>0</td><td>0.43 s*</td><td>0.65 s*</td></tr>
+          <tr><td>GPT-OSS 120B</td><td>Groq, free tier</td><td>28/31</td><td>0</td><td>0.85 s*</td><td>1.3 s*</td></tr>
+          <tr><td>Gemini Flash-Lite (backup)</td><td>Google, free tier</td><td>29/31</td><td>0</td><td>0.9 s*</td><td>4.7 s*</td></tr>
+          <tr><td>GPT-OSS 20B</td><td>Groq, free tier</td><td>25/31</td><td>12</td><td>0.62 s*</td><td>0.82 s*</td></tr>
           <tr><td>Gemma 4 26B</td><td>Cloudflare Workers AI</td><td>30/31</td><td>0</td><td>2.8 s</td><td>17.1 s</td></tr>
           <tr><td>Llama 3.3 70B</td><td>Cloudflare Workers AI</td><td>28/31</td><td>0</td><td>2.4 s</td><td>3.6 s</td></tr>
           <tr><td>Llama 4 Scout</td><td>Cloudflare Workers AI</td><td>23/31</td><td>10</td><td>3.1 s</td><td>4.7 s</td></tr>
           <tr><td>GLM 4.7 Flash</td><td>Cloudflare Workers AI</td><td>18/31</td><td>17</td><td>1.2 s</td><td>15.8 s</td></tr>
         </tbody>
       </table></div>
-      <p class="muted">Why Gemini: Gemma was one case more accurate but three times slower, with 17-second outliers. For search, speed decides whether people use it, so I traded one edge case for speed. Two models broke limits only because they misread the sentence; the code still filtered exactly what they understood. Thinking modes were switched off on every model (they made answers 5 to 7 s). Repeated sentences are remembered, so they come back instantly.<br>* Gemini timed from my laptop in India, which includes the trip to Google; the others were timed on Cloudflare's servers.</p>
+      <p class="muted">Why Qwen on Groq: the joint most accurate (30/31, tied with Gemma), about twice as fast as Gemini, and steady (its slowest answer was 0.65 s; Gemini's slow tail reached 4.7 s). I started on Gemini and swapped after this table. Gemini stays as the automatic backup, then simple rules. Two models broke limits only because they misread the sentence; the code still filtered exactly what they understood. Thinking modes were off on every model (they made answers 5 to 7 s). Repeated sentences are remembered, so they come back instantly.<br>* Timed from my laptop in India, including the trip to the provider. Cloudflare models were timed on Cloudflare's own servers, without that trip, and were still the slowest.</p>
     </div>
     <div class="note caught">
       <h3>What the first run caught, and what I changed</h3>
@@ -77,7 +80,7 @@
         <li><b>Invented limit:</b> "best rated gujarati thali" became "4.2 stars minimum". The user asked for a sort, not a floor. Fixed in the prompt; invented limits now count as a failure.</li>
         <li><b>Wrong ranking:</b> "post gym meal" showed thalis above protein bowls, because the common tag "meal" counted as much as the rare "protein". Rare tags now carry more weight.</li>
         <li><b>Noisy "couldn't apply":</b> it listed "post gym" as ignored even though it had used it. A user would stop trusting the label. Fixed.</li>
-        <li><b>Reliability:</b> a third of calls hit Google's free-tier busy errors. Search now tries 3 models with separate limits, then falls back to rules and says so.</li>
+        <li><b>Reliability:</b> a third of calls hit Google's free-tier busy errors. That pushed me to compare 8 free models (table above). Search now tries Qwen on Groq, then Gemini, then falls back to rules and says so.</li>
       </ul>
     </div>
   </section>

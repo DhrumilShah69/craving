@@ -9,3 +9,4 @@
 - Final eval run: AI 29/31 (core 13/14, meaning 11/11, guardrail 5/6), 0 limit-breaking results, median 860 ms. Left visible: Jain read as veg (arguably right), injection not refused (harmless, no min-price field). Not committed, not deployed.
 - 17 Dec: LIVE https://craving-2lc.pages.dev (wrangler direct upload, project 'craving'). Waiting: user adds GEMINI_API_KEY secret, signs in to GitHub in the pane for the repo.
 - 17 Dec: private repo DhrumilShah69/craving created in the built-in browser, main pushed. Key secret still missing on Cloudflare.
+- 17 Dec: compared 4 Workers AI models via preview branch 'explore' (evals/runs/*.json); Gemini stays; in-memory repeat cache; commit d07f509 pushed and deployed. Key secret still not on Cloudflare.
