@@ -108,6 +108,8 @@ td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top
 td.err { color: #ffb3a1; font: 12px/1.5 var(--mono); }
 .ok { color: var(--leaf); font-weight: 700; } .no { color: var(--chili); font-weight: 700; }
 .caught { margin-top: 16px; border-color: rgba(255,162,61,.25); }
+.table-scroll { overflow-x: auto; }
+tr.pick td { color: var(--saffron); font-weight: 600; }
 .notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .note h3 { font: 700 19px var(--display); margin: 0 0 8px; }
 .note p, .note li { color: var(--soft); font-size: 15px; }

@@ -1,0 +1,7 @@
+name = "craving"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-10"
+
+# Cloudflare Workers AI: runs next to the site, free daily allowance, no extra key.
+[ai]
+binding = "AI"

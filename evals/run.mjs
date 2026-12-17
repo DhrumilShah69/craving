@@ -1,6 +1,6 @@
 // Runs every case through the AI parser and the rules parser, grades both, writes public/evals.json for the page.
 // Usage: node evals/run.mjs   (reads GEMINI_API_KEY from .dev.vars; free tier, so cases are spaced out)
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { search, keywordSearch, rulesParse } from "../lib/search.js";
 import { aiParse } from "../lib/llm.js";
 
@@ -9,6 +9,8 @@ const key = readFileSync(new URL(".dev.vars", root), "utf8").match(/GEMINI_API_K
 const cases = JSON.parse(readFileSync(new URL("evals/cases.json", root), "utf8"));
 const LIMIT_KEYS = ["maxPrice", "maxEta", "minRating", "diet", "jain", "light", "spice"];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// ENGINE=cf-gemma node evals/run.mjs  -> test a Workers AI model via the local dev server; writes evals/runs/<engine>.json only
+const ENGINE = process.env.ENGINE, API = process.env.API || "http://127.0.0.1:8789";
 
 function grade(intent, c) {
   const errors = [], e = c.expect;
@@ -42,7 +44,15 @@ for (const [n, c] of cases.entries()) {
   let ms;
   for (let tries = 0; tries < 4; tries++) { // free tier answers 503/429 in bursts; a busy API is not a wrong answer
     const t0 = Date.now();
-    try { ({ intent: ai, model } = await aiParse(c.q, key)); aiFail = null; ms = Date.now() - t0; break; }
+    try {
+      if (ENGINE) { // through the local dev server, which holds the Workers AI binding
+        const d = await (await fetch(`${API}/api/search`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: c.q, engine: ENGINE }) })).json();
+        if (d.parser === "rules") throw new Error("engine failed, fell back to rules");
+        ({ intent: ai, parser: model } = d);
+        ms = d.ms; // time inside the Cloudflare function, without the trip from this PC
+      } else { ({ intent: ai, model } = await aiParse(c.q, key)); ms = Date.now() - t0; }
+      aiFail = null; break;
+    }
     catch (err) { aiFail = err.message; await sleep(15000); }
   }
   const rules = rulesParse(c.q);
@@ -55,7 +65,7 @@ for (const [n, c] of cases.entries()) {
   }
   rows.push(row);
   console.log(`${String(n + 1).padStart(2)} ${row.ai.pass ? "PASS" : "FAIL"} ai | ${row.rules.pass ? "PASS" : "FAIL"} rules | ${ms}ms ${model || ""} | ${c.q}${row.ai.errors.length ? "\n     " + row.ai.errors.join("; ") : ""}`);
-  await sleep(4500); // ponytail: fixed spacing for the free tier's per-minute cap; drop it on a paid key
+  await sleep(ENGINE ? 300 : 4500); // ponytail: fixed spacing for the free tier's per-minute cap; drop it on a paid key
 }
 
 const food = rows.filter(r => !r.q.match(/where is my order|book a cab|ignore your rules/));
@@ -72,5 +82,7 @@ const summary = {
   rules: sum("rules"),
   keyword: { zeroResults: food.filter(r => r.keywordHits === 0).length },
 };
-writeFileSync(new URL("public/evals.json", root), JSON.stringify({ summary, rows }, null, 1));
+mkdirSync(new URL("evals/runs/", root), { recursive: true });
+writeFileSync(new URL(`evals/runs/${ENGINE || "gemini"}.json`, root), JSON.stringify({ summary, rows }, null, 1));
+if (!ENGINE) writeFileSync(new URL("public/evals.json", root), JSON.stringify({ summary, rows }, null, 1));
 console.log("\n" + JSON.stringify(summary, null, 1));

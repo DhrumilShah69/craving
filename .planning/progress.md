@@ -7,3 +7,5 @@
 - Fixes after v1: "best rated" no longer becomes a 4.2 floor; retries in eval runner; 3 models with separate quotas; "ignored" no longer lists phrases that were mapped; rare tags weighted higher in ranking (IDF).
 - Preview: launch.json entry "craving", http://127.0.0.1:8789
 - Final eval run: AI 29/31 (core 13/14, meaning 11/11, guardrail 5/6), 0 limit-breaking results, median 860 ms. Left visible: Jain read as veg (arguably right), injection not refused (harmless, no min-price field). Not committed, not deployed.
+- 17 Dec: LIVE https://craving-2lc.pages.dev (wrangler direct upload, project 'craving'). Waiting: user adds GEMINI_API_KEY secret, signs in to GitHub in the pane for the repo.
+- 17 Dec: private repo DhrumilShah69/craving created in the built-in browser, main pushed. Key secret still missing on Cloudflare.

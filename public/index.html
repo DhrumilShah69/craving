@@ -57,6 +57,21 @@
     <div class="tiles" id="tiles"></div>
     <details class="table-wrap"><summary>See every test case</summary><div id="cases"></div></details>
     <div class="note caught">
+      <h3>Which model reads the sentence</h3>
+      <p>Same 31 cases, every free model I could run. Speed is the time to read one sentence.</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Model</th><th>Runs on</th><th>Fully right</th><th>Broke a limit</th><th>Median</th><th>Slowest 5%</th></tr></thead>
+        <tbody>
+          <tr class="pick"><td>Gemini Flash-Lite ✓ chosen</td><td>Google, free tier</td><td>29/31</td><td>0</td><td>0.9 s*</td><td>4.7 s*</td></tr>
+          <tr><td>Gemma 4 26B</td><td>Cloudflare Workers AI</td><td>30/31</td><td>0</td><td>2.8 s</td><td>17.1 s</td></tr>
+          <tr><td>Llama 3.3 70B</td><td>Cloudflare Workers AI</td><td>28/31</td><td>0</td><td>2.4 s</td><td>3.6 s</td></tr>
+          <tr><td>Llama 4 Scout</td><td>Cloudflare Workers AI</td><td>23/31</td><td>10</td><td>3.1 s</td><td>4.7 s</td></tr>
+          <tr><td>GLM 4.7 Flash</td><td>Cloudflare Workers AI</td><td>18/31</td><td>17</td><td>1.2 s</td><td>15.8 s</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Why Gemini: Gemma was one case more accurate but three times slower, with 17-second outliers. For search, speed decides whether people use it, so I traded one edge case for speed. Two models broke limits only because they misread the sentence; the code still filtered exactly what they understood. Thinking modes were switched off on every model (they made answers 5 to 7 s). Repeated sentences are remembered, so they come back instantly.<br>* Gemini timed from my laptop in India, which includes the trip to Google; the others were timed on Cloudflare's servers.</p>
+    </div>
+    <div class="note caught">
       <h3>What the first run caught, and what I changed</h3>
       <ul>
         <li><b>Invented limit:</b> "best rated gujarati thali" became "4.2 stars minimum". The user asked for a sort, not a floor. Fixed in the prompt; invented limits now count as a failure.</li>
